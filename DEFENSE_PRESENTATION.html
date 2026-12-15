@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejudger — AI Detector | Защита</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090d; --bg2:#0d1117; --card:#121821; --card2:#18202b;
+    --text:#eef2f7; --muted:#9aa7b7; --accent:#a3e635; --accent2:#6ee7b7;
+    --danger:#fb7185; --warn:#fbbf24; --blue:#60a5fa;
+    --border:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+  body{background:
+    radial-gradient(ellipse 900px 500px at 10% -10%, rgba(163,230,53,.18), transparent 60%),
+    radial-gradient(ellipse 700px 400px at 90% 100%, rgba(96,165,250,.14), transparent 60%),
+    linear-gradient(180deg,#07090d 0%, #0b1016 100%);
+  }
+  .deck{height:100%;width:100%;position:relative}
+  .slide{position:absolute;inset:0;display:none;padding:56px 72px 86px 72px;flex-direction:column;justify-content:center;}
+  .slide.active{display:flex}
+  .slide.active .anim{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  .slide.active .d1{animation-delay:.05s}.slide.active .d2{animation-delay:.15s}.slide.active .d3{animation-delay:.25s}
+  .slide.active .d4{animation-delay:.35s}.slide.active .d5{animation-delay:.45s}.slide.active .d6{animation-delay:.55s}
+  .slide.active .d7{animation-delay:.65s}.slide.active .d8{animation-delay:.75s}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pop{0%{opacity:0;transform:scale(.92)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(163,230,53,0)}50%{box-shadow:0 0 30px rgba(163,230,53,.18)}}
+  .slide.active .pop{animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
+  .slide.active .glow{animation:glow 2.8s ease-in-out infinite}
+  .topbar{position:absolute;top:0;left:0;right:0;padding:22px 72px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);letter-spacing:.04em}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.25);color:var(--accent);font-size:13px;font-weight:600;margin-bottom:20px;width:fit-content}
+  .pill .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(163,230,53,.8)}70%{box-shadow:0 0 0 10px rgba(163,230,53,0)}100%{box-shadow:0 0 0 0 rgba(163,230,53,0)}}
+  h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:72px;line-height:1.02;letter-spacing:-.03em;margin-bottom:22px;max-width:1100px}
+  h2{font-family:'Space Grotesk',Inter,sans-serif;font-size:52px;line-height:1.08;letter-spacing:-.02em;margin-bottom:26px;max-width:1150px}
+  h3{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;margin-bottom:10px}
+  .lead{font-size:24px;color:#cfd8e3;max-width:980px;line-height:1.55}
+  .muted{color:var(--muted)} .accent{color:var(--accent)} .danger{color:var(--danger)} .warn{color:var(--warn)} .blue{color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:10px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:22px;padding:28px;backdrop-filter:blur(6px)}
+  .card.accent-border{border-color:rgba(163,230,53,.35);box-shadow:0 0 0 1px rgba(163,230,53,.1), 0 20px 60px rgba(0,0,0,.25)}
+  .card.danger-border{border-color:rgba(251,113,133,.35)}
+  .card .icon{font-size:30px;margin-bottom:14px;display:block}
+  .card p{color:#cfd8e3;font-size:18px;line-height:1.55}
+  .card ul{list-style:none;margin-top:6px}
+  .card li{padding:8px 0;color:#d7e0ea;font-size:17px;line-height:1.45;padding-left:18px;position:relative}
+  .card li:before{content:"•";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .list{list-style:none;margin-top:10px;max-width:1100px}
+  .list li{font-size:24px;line-height:1.5;padding:10px 0 10px 28px;position:relative;color:#dbe3ee}
+  .list li:before{content:"▹";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:stretch}
+  .stat{padding:26px 24px}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:10px}
+  .stat .label{color:#cfdae7;font-size:17px;line-height:1.4}
+  .flow{display:flex;align-items:stretch;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .flow .step{flex:1;min-width:170px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:18px;padding:20px}
+  .flow .step .n{display:inline-block;font-size:12px;font-weight:800;color:#111;background:var(--accent);padding:5px 10px;border-radius:999px;margin-bottom:12px}
+  .flow .step h4{font-size:18px;margin-bottom:8px;font-family:'Space Grotesk',sans-serif}
+  .flow .step p{font-size:14px;color:#c7d2df;line-height:1.5}
+  .flow .arrow{display:flex;align-items:center;color:var(--accent);font-size:28px;font-weight:700;padding:0 2px}
+  .compare{width:100%;border-collapse:separate;border-spacing:0 10px;margin-top:8px}
+  .compare th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:0 16px 6px 16px;font-weight:600}
+  .compare td{background:rgba(255,255,255,.04);padding:16px 16px;font-size:16px;color:#dce5f0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .compare td:first-child{border-left:1px solid var(--border);border-radius:14px 0 0 14px;font-weight:600;color:#fff}
+  .compare td:last-child{border-right:1px solid var(--border);border-radius:0 14px 14px 0}
+  .compare tr.highlight td{background:rgba(163,230,53,.1);border-color:rgba(163,230,53,.28)}
+  .compare tr.highlight td:first-child{color:var(--accent)}
+  .yes{color:var(--accent);font-weight:700} .no{color:#fb7185;font-weight:700} .mid{color:var(--warn);font-weight:700}
+  .demo-box{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;margin-top:10px}
+  .url-box{margin-top:22px;background:#0a0f14;border:1px solid rgba(163,230,53,.35);border-radius:18px;padding:22px 26px;display:inline-flex;align-items:center;gap:16px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .url-box .link{font-family:'Space Grotesk',monospace;font-size:30px;color:var(--accent);text-decoration:none;font-weight:700;letter-spacing:-.01em}
+  .url-box .link:hover{text-decoration:underline}
+  .demo-points{list-style:none}
+  .demo-points li{font-size:22px;padding:12px 0;color:#dbe4ef;display:flex;gap:14px;align-items:flex-start}
+  .demo-points .check{color:var(--accent);font-weight:800;flex-shrink:0;min-width:28px}
+  .mock{background:#0f1520;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+  .mock-top{padding:14px 16px;background:#151d29;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
+  .mock-top .d{width:10px;height:10px;border-radius:50%;background:#334155}
+  .mock-body{padding:22px}
+  .meter{height:14px;background:#1f2937;border-radius:999px;overflow:hidden;margin:10px 0 6px 0}
+  .meter > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fbbf24,#fb7185);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .verdict-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}
+  .verdict-row:last-child{border-bottom:none}
+  .badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800}
+  .badge.red{background:rgba(251,113,133,.16);color:#fb7185}.badge.yellow{background:rgba(251,191,36,.16);color:#fbbf24}.badge.green{background:rgba(163,230,53,.16);color:#a3e635}
+  .footer{position:absolute;left:72px;right:72px;bottom:24px;display:flex;justify-content:space-between;align-items:center;color:#7f8b99;font-size:14px}
+  .progress{height:4px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;width:240px}
+  .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6ee7b7);width:0%;transition:width .3s ease}
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .kbd{font-size:12px;color:#6f7c8b;margin-left:10px}
+  .center{text-align:center;align-items:center}
+  .center .lead,.center h1,.center h2{max-width:1200px}
+  .tagline{margin-top:22px;font-size:20px;color:var(--muted)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .risk{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .risk:last-child{border-bottom:none}
+  .risk .r-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  .risk .r-icon.y{background:rgba(251,191,36,.16);color:var(--warn)} .risk .r-icon.g{background:rgba(163,230,53,.16);color:var(--accent)}
+  .risk h4{font-size:18px;margin-bottom:4px}.risk p{font-size:15px;color:#c7d2df;line-height:1.45}
+  .hero-note{margin-top:28px;display:flex;gap:16px;flex-wrap:wrap}
+  .hero-note .note{padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#d5dde8;font-size:15px}
+  .hero-note .note strong{color:var(--accent)}
+  .scenario{display:grid;grid-template-columns:1fr 80px 1fr;gap:18px;align-items:stretch;margin-top:10px}
+  .scenario .midarr{display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--accent)}
+  .bubble{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:24px}
+  .bubble .who{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;font-weight:700}
+  .bubble p{font-size:19px;line-height:1.55;color:#dce5ef}
+  .kpi-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+  .kpi{flex:1;min-width:180px;padding:20px 22px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  .kpi .v{font-family:'Space Grotesk',sans-serif;font-size:40px;color:var(--accent);font-weight:700}
+  .kpi .t{color:#cbd6e2;font-size:15px;margin-top:6px;line-height:1.4}
+  .codebox{background:#0a0f15;border:1px solid var(--border);border-radius:16px;padding:20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;color:#c9d5e3;overflow:auto}
+  .codebox .hl{background:rgba(251,113,133,.16);display:block;margin:0 -20px;padding:0 20px;border-left:3px solid #fb7185}
+  .codebox .ok{background:rgba(163,230,53,.08);display:block;margin:0 -20px;padding:0 20px;border-left:3px solid #a3e635}
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:14px}
+  .titem{padding:22px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  .titem .tn{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:#111;background:var(--accent);display:inline-block;padding:5px 10px;border-radius:999px;margin-bottom:12px}
+  .titem h4{font-size:18px;margin-bottom:8px;font-family:'Space Grotesk',sans-serif}
+  .titem p{font-size:14px;color:#c8d3e0;line-height:1.5}
+  .big-quote{font-family:'Space Grotesk',sans-serif;font-size:46px;line-height:1.2;max-width:1050px;letter-spacing:-.02em}
+  .mini{font-size:14px;color:var(--muted);margin-top:14px}
+  @media (max-width:1100px){
+    .slide{padding:36px 28px 84px 28px;overflow-y:auto}
+    h1{font-size:48px} h2{font-size:38px} .lead{font-size:19px}
+    .grid2,.grid3,.grid4,.two-col,.demo-box,.split,.scenario,.timeline{grid-template-columns:1fr}
+    .flow{flex-direction:column}.flow .arrow{transform:rotate(90deg);padding:0;justify-content:center}
+    .footer{left:28px;right:28px}.topbar{padding:18px 28px}
+    .url-box .link{font-size:20px}
+    .scenario .midarr{transform:rotate(90deg);padding:6px 0}
+    .big-quote{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide active center">
+    <div class="pill anim d1"><span class="pulse"></span> live demo на hiplol.github.io → Ejudger</div>
+    <h1 class="anim d2">Что если решение сдал<br><span class="accent">не студент, а ИИ?</span></h1>
+    <p class="lead anim d3">А классический антиплагиат этого даже не заметит — потому что код <em>уникальный</em>.</p>
+    <div class="hero-note anim d4">
+      <div class="note"><strong>Ejudger</strong> — AI Detector для ejudge</div>
+      <div class="note">2 сигнала: ML + стиль автора</div>
+      <div class="note">Разработчик: Алексей Григорьев</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Знакомая ситуация?</h2>
+    <div class="scenario">
+      <div class="bubble anim d2">
+        <div class="who">Контест в ejudge</div>
+        <p>Студент, который раньше решал задачи простыми способами, вдруг сдаёт идеальное, «взрослое» решение на 120 строк — с аккуратной архитектурой и идеальными именами.</p>
+      </div>
+      <div class="midarr anim d3">→</div>
+      <div class="bubble anim d4">
+        <div class="who">Антиплагиат</div>
+        <p>Проверка на совпадения: <span class="accent" style="font-weight:700">0% совпадений</span>.<br><br>Вроде всё чисто. Но решение написал не он.</p>
+      </div>
+    </div>
+    <p class="tagline anim d5"><span class="accent">Проблема:</span> AI-код не «списан» у соседа — он сгенерирован. Значит, искать совпадения уже недостаточно.</p>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Почему это важно прямо сейчас</h2>
+    <div class="grid3">
+      <div class="card danger-border anim d2"><span class="icon">⚡</span><h3>AI стал доступным</h3><p>Сгенерировать рабочее решение по условию задачи можно за секунды. Барьер на входе почти нулевой.</p></div>
+      <div class="card danger-border anim d3"><span class="icon">🧩</span><h3>Код уникален</h3><p>LLM выдаёт новый вариант каждый раз. Два студента с одним промптом получат разный код.</p></div>
+      <div class="card danger-border anim d4"><span class="icon">📈</span><h3>Поток большой</h3><p>В контесте десятки и сотни посылок. Преподаватель физически не может вручную проверить каждую.</p></div>
+    </div>
+    <div class="kpi-row anim d5">
+      <div class="kpi"><div class="v">секунды</div><div class="t">на генерацию решения</div></div>
+      <div class="kpi"><div class="v">0%</div><div class="t">совпадений может показать антиплагиат</div></div>
+      <div class="kpi"><div class="v">100+</div><div class="t">посылок в контесте — вручную не проверить</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Почему классический антиплагиат не ловит</h2>
+    <div class="grid2">
+      <div class="card anim d2"><span class="icon">🔎</span><h3>Классический антиплагиат (MOSS/JPlag)</h3>
+        <ul><li>Сравнивает работы студентов <b>друг с другом</b></li><li>Ищет похожие фрагменты/структуры</li><li>Отлично ловит списывание «у соседа»</li><li>Но не отвечает на вопрос «это написал ИИ?»</li></ul></div>
+      <div class="card accent-border anim d3"><span class="icon">🧠</span><h3>Что нужно для этой задачи</h3>
+        <ul><li>Анализировать <b>сам код</b>, а не пары работ</li><li>Учитывать <b>историю автора</b> (его обычный стиль)</li><li>Давать <b>объяснимый риск-скор</b></li><li>Работать <b>автоматически</b> в потоке ejudge</li></ul></div>
+    </div>
+    <p class="tagline anim d4">Ejudger не заменяет MOSS/JPlag — он закрывает их <span class="accent">слепую зону</span>.</p>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Цель проекта</h2>
+    <p class="big-quote anim d2">Повысить <span class="accent">академическую честность</span> в контестах ejudge — автоматически находить AI-решения и давать преподавателю понятное объяснение.</p>
+    <div class="grid3" style="margin-top:30px">
+      <div class="card anim d3"><span class="icon">🤖</span><h3>Автоматически</h3><p>Каждая новая посылка проверяется без ручного запуска.</p></div>
+      <div class="card anim d4"><span class="icon">🧾</span><h3>Объяснимо</h3><p>Не «чёрный ящик», а причины: фрагменты кода и стиль.</p></div>
+      <div class="card anim d5"><span class="icon">👩‍🏫</span><h3>С человеком в контуре</h3><p>Система подсказывает, решение принимает преподаватель.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Задачи, которые я решил</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Продукт и интеграция</h3>
+        <ul><li>Автомониторинг посылок ejudge (БД + архив)</li><li>Веб-портал: контесты, авторы, профили, cross-check</li><li>Desktop-GUI для локальной разметки</li><li>Инъекция индикатора в интерфейс ejudge</li><li>Развёртывание через Docker Compose</li></ul></div>
+      <div class="card anim d3"><h3>ML и анализ</h3>
+        <ul><li>Классификатор CodeT5+ embeddings + LightGBM</li><li>Чанкинг длинного кода + усреднение эмбеддингов</li><li>Стилометрия: признаки, консенсус автора, сравнение</li><li>LOO-объяснение вклада блоков кода</li><li>Разметка «серых» случаев и дообучение без перезапуска</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">История создания проекта</h2>
+    <div class="timeline">
+      <div class="titem anim d2"><div class="tn">Этап 1</div><h4>Сбор данных и прототип</h4><p>Начал с парсера решений и desktop-приложения для разметки. Нужен был реальный датасет: человеческие решения и AI-примеры.</p></div>
+      <div class="titem anim d3"><div class="tn">Этап 2</div><h4>ML-ядро</h4><p>Собрал классификатор на эмбеддингах CodeT5+ и LightGBM, добавил обучение, кэш эмбеддингов и пайплайн подготовки данных.</p></div>
+      <div class="titem anim d4"><div class="tn">Этап 3</div><h4>Интеграция с ejudge</h4><p>Сделал сервис: мониторинг MariaDB/архива, очередь инференса, API, веб-портал, хранение результатов и версий модели.</p></div>
+      <div class="titem anim d5"><div class="tn">Этап 4</div><h4>Стилометрия и продукт</h4><p>Добавил профиль автора, сравнение стиля, LOO-объяснение, Docker-развёртывание и встраивание в интерфейс ejudge (AI % + профиль).</p></div>
+    </div>
+    <div class="card anim d6" style="margin-top:24px;padding:20px 24px">
+      <p><span class="accent" style="font-weight:700">Итог эволюции:</span> проект вырос из прототипа для сбора данных в полноценный сервис анализа посылок ejudge, который я разработал и довёл до рабочего MVP в одиночку.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Идея решения: 2 независимых сигнала</h2>
+    <div class="grid2">
+      <div class="card accent-border anim d2 glow"><span class="icon">🤖</span><h3>Сигнал 1 — «похоже на ИИ?»</h3>
+        <p style="margin-bottom:12px">Семантический анализ кода моделью.</p>
+        <ul><li>CodeT5+ понимает структуру/смысл кода</li><li>LightGBM оценивает вероятность AI</li><li>Результат: <b>0–100%</b></li></ul></div>
+      <div class="card accent-border anim d3 glow"><span class="icon">🧬</span><h3>Сигнал 2 — «похоже на автора?»</h3>
+        <p style="margin-bottom:12px">Стилометрический анализ почерка.</p>
+        <ul><li>Профиль автора по его прошлым работам</li><li>Скачок стиля = подозрение</li><li>Плюс детект подозрительных шаблонов</li></ul></div>
+    </div>
+    <div class="card anim d4" style="margin-top:24px;padding:20px 24px"><p><span class="accent" style="font-weight:700">Почему это сильнее:</span> один сигнал может ошибиться. Но когда модель видит «AI-паттерн», а стиль при этом резко не совпадает с обычным стилем автора — риск высокий, и это видно преподавателю.</p></div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Архитектура: от посылки до вердикта</h2>
+    <div class="flow anim d2">
+      <div class="step"><div class="n">1</div><h4>ejudge</h4><p>Студент сдаёт решение. Данные попадают в MariaDB и архив.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">2</div><h4>Мониторинг</h4><p><code>ejudge_source.py</code> опрашивает новые runs (~5 сек) и берёт исходник.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">3</div><h4>Анализ</h4><p>Очередь инференса: ML (CodeT5+→LightGBM) + стилометрия автора.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">4</div><h4>Хранение</h4><p>SQLite: prob, style_json, консенсус автора, версия модели.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">5</div><h4>Интерфейс</h4><p>FastAPI + веб-портал / desktop GUI. Преподаватель видит объяснение.</p></div>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="stat card anim d3"><div class="num">~5 сек</div><div class="label">цикл опроса новых посылок</div></div>
+      <div class="stat card anim d4"><div class="num">Docker</div><div class="label">развёртывание рядом с ejudge (compose)</div></div>
+      <div class="stat card anim d5"><div class="num">On-prem</div><div class="label">данные остаются в контуре учреждения</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Как работает ML-часть</h2>
+    <div class="two-col">
+      <div class="card anim d2"><h3>Пайплайн модели</h3>
+        <ul><li><b>Вход:</b> исходный код посылки</li><li><b>Токенизация:</b> CodeT5+ tokenizer</li><li><b>Чанкинг:</b> длинный код режем на куски (256 токенов, overlap 128)</li><li><b>Эмбеддинг:</b> encoder CodeT5+ 770M → вектор 1024</li><li><b>Агрегация:</b> усреднение эмбеддингов чанков</li><li><b>Классификация:</b> LightGBM → вероятность AI 0–100%</li></ul></div>
+      <div class="card anim d3"><h3>Почему так</h3>
+        <ul><li>CodeT5+ обучен на коде — понимает программную структуру лучше текстовых моделей</li><li>Чанкинг позволяет анализировать длинные решения без потери контекста</li><li>LightGBM быстрый и устойчивый на табличных признаках</li><li>Кэш эмбеддингов ускоряет повторное обучение</li><li>Версия модели сохраняется в meta.json для трассируемости</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Как работает стилометрия</h2>
+    <div class="grid3">
+      <div class="card anim d2"><span class="icon">📐</span><h3>Извлекаем признаки</h3><p>Именование переменных, отступы, скобки, макросы, комментарии, длина строк, паттерны конструкций, n-граммы токенов.</p></div>
+      <div class="card anim d3"><span class="icon">👤</span><h3>Строим профиль автора</h3><p>По прошлым работам автора (≥ 3 работ, ≥ 10 строк, один язык) собираем «консенсус» — его нормальный почерк.</p></div>
+      <div class="card anim d4"><span class="icon">🚨</span><h3>Ловим аномалию</h3><p>Новая работа резко отличается от профиля? Это сигнал. Отдельно отмечаем подозрительные шаблонные следы.</p></div>
+    </div>
+    <div class="card anim d5" style="margin-top:24px;padding:20px 24px"><p><span class="accent" style="font-weight:700">Пример:</span> автор всегда писал короткие решения без комментариев и с <code>int i</code>, а вдруг сдаёт аккуратно декомпозированный код с говорящими именами и doc-стилем — система это увидит.</p></div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Объяснимость: почему система так решила</h2>
+    <div class="demo-box">
+      <div class="card anim d2"><h3>LOO-объяснение (Leave-One-Out)</h3>
+        <div class="codebox" style="margin-top:14px">
+<span class="ok">#include &lt;bits/stdc++.h&gt;      ← нейтрально</span>
+<span class="ok">using namespace std;            ← нейтрально</span>
+<span class="hl">/**                             ← +риск (AI-стиль)</span>
+<span class="hl"> * Finds shortest path...       ← +риск (AI-комментарий)</span>
+<span class="hl"> */                             ← +риск</span>
+<span class="hl">vector&lt;int&gt; dijkstra(...) {     ← +риск (аккуратная декомпозиция)</span>
+<span class="ok">    priority_queue&lt;...&gt; pq;     ← нейтрально</span>
+<span class="ok">    ...                         ← нейтрально</span>
+        </div>
+        <p class="mini">Система убирает блоки по очереди и смотрит, как меняется вероятность.</p>
+      </div>
+      <div class="card anim d3"><h3>Что получает преподаватель</h3>
+        <ul><li><b>Итоговый риск:</b> 0–100%</li><li><b>Блоки-вкладчики:</b> какие фрагменты подняли/опустили скор</li><li><b>Стилевые отличия:</b> что не похоже на автора</li><li><b>История автора:</b> его предыдущие посылки</li><li><b>Cross-check:</b> сравнение внутри автора</li></ul>
+        <p style="margin-top:16px;color:var(--accent);font-weight:600">Это база для разговора со студентом, а не «чёрный ящик».</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Что видит преподаватель (портал)</h2>
+    <div class="demo-box">
+      <div class="mock anim d2">
+        <div class="mock-top"><span class="d"></span><span class="d"></span><span class="d"></span><span style="margin-left:10px;color:#93a4b8;font-size:13px">Ejudger / contest submissions</span></div>
+        <div class="mock-body">
+          <div class="verdict-row"><span>run #1042 — Иванов И. — A+B (C++)</span><span class="badge green">12% человек</span></div>
+          <div class="verdict-row"><span>run #1043 — Петров П. — Графы (C++)</span><span class="badge red">91% AI</span></div>
+          <div class="verdict-row"><span>run #1044 — Сидоров С. — DP (C++)</span><span class="badge yellow">54% серая зона</span></div>
+          <div style="margin-top:20px;padding:16px;background:#0b1118;border-radius:14px;border:1px solid rgba(255,255,255,.06)">
+            <div style="display:flex;justify-content:space-between;font-size:14px;color:#c8d3df"><span>Вероятность ИИ (run #1043)</span><span class="danger" style="font-weight:800">91%</span></div>
+            <div class="meter" id="demoMeter"><span id="demoMeterBar" style="width:0%"></span></div>
+            <div style="margin-top:14px;font-size:14px;color:#c8d3df;line-height:1.6"><span class="danger">●</span> Стиль резко отличается от 7 предыдущих работ автора<br><span class="danger">●</span> Комментарии/именование повышают риск<br><span class="warn">●</span> Рекомендация: ручная проверка</div>
+          </div>
+        </div>
+      </div>
+      <div class="anim d3">
+        <ul class="demo-points">
+          <li><span class="check">✓</span><span><b>Автосортировка</b> по риску — сразу видно, куда смотреть</span></li>
+          <li><span class="check">✓</span><span><b>Профиль автора</b> — весь его стиль и история</span></li>
+          <li><span class="check">✓</span><span><b>Cross-check</b> — сравнить работы одного автора</span></li>
+          <li><span class="check">✓</span><span><b>Серая зона</b> — отправляется на ручную разметку</span></li>
+          <li><span class="check">✓</span><span><b>Дообучение</b> — одной кнопкой из веба</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Модель: текущие цифры</h2>
+    <div class="grid4">
+      <div class="stat card anim d2 pop"><div class="num counter" data-target="400">0</div><div class="label">примеров в датасете<br><span class="muted">200 human / 200 AI</span></div></div>
+      <div class="stat card anim d3 pop"><div class="num">0.98</div><div class="label">Accuracy (offline)<br><span class="muted">F1 ≈ 0.98</span></div></div>
+      <div class="stat card anim d4 pop"><div class="num counter" data-target="1024">0</div><div class="label">признака эмбеддинга<br><span class="muted">CodeT5+ encoder</span></div></div>
+      <div class="stat card anim d5 pop"><div class="num">~5с</div><div class="label">опрос ejudge<br><span class="muted">автоматический мониторинг</span></div></div>
+    </div>
+    <div class="grid2" style="margin-top:24px">
+      <div class="card anim d6"><h3>Что уже работает</h3><ul><li>Автоанализ потока посылок ejudge</li><li>Объяснение (LOO + стиль), профили авторов</li><li>Ручная разметка и дообучение из интерфейса</li><li>Горячая замена модели без перезапуска</li></ul></div>
+      <div class="card anim d7"><h3>Честный следующий шаг</h3><ul><li>Больше реальных данных из ejudge-контуров</li><li>Калибровка порогов под false positive/negative</li><li>Поддержка большего числа языков/стилей задач</li><li>Ускорение инференса на CPU</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Конкуренты и ниша проекта</h2>
+    <table class="compare anim d2">
+      <thead><tr><th>Решение</th><th>Ловит AI-код</th><th>Интеграция ejudge</th><th>Объяснение</th><th>On-prem</th><th>Дообучение</th></tr></thead>
+      <tbody>
+        <tr><td>MOSS / JPlag / Dolos</td><td><span class="no">Нет</span> (копии)</td><td><span class="no">Нет</span></td><td><span class="mid">Частично</span></td><td><span class="mid">Частично</span></td><td><span class="no">Нет</span></td></tr>
+        <tr><td>GPTZero / текстовые AI-детекторы</td><td><span class="mid">Слабо для кода</span></td><td><span class="no">Нет</span></td><td><span class="mid">Низкая</span></td><td><span class="no">Обычно нет</span></td><td><span class="no">Нет</span></td></tr>
+        <tr><td>Коммерческие SaaS (Codequiry и др.)</td><td><span class="mid">Частично</span></td><td><span class="no">Нет готовой</span></td><td><span class="mid">Средняя</span></td><td><span class="no">Облако</span></td><td><span class="mid">Ограниченно</span></td></tr>
+        <tr class="highlight"><td>Ejudger (мой проект)</td><td><span class="yes">Да</span></td><td><span class="yes">Да</span></td><td><span class="yes">Да (ML + стиль)</span></td><td><span class="yes">Да (Docker)</span></td><td><span class="yes">Да</span></td></tr>
+      </tbody>
+    </table>
+    <p class="tagline anim d3"><span class="accent">Главное отличие:</span> система ловит не «похожесть на другого студента», а <b>аномалию авторства</b> — когда код слишком «AI» или слишком «не похож на автора».</p>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Живое демо</h2>
+    <div class="demo-box">
+      <div class="anim d2">
+        <p class="lead">Можно не верить слайдам — можно открыть и потыкать.</p>
+        <div class="url-box"><span style="font-size:26px">🚀</span><a class="link" href="https://hiplol.github.io/" target="_blank" rel="noopener">hiplol.github.io</a></div>
+        <p style="margin-top:18px;font-size:22px;color:#dbe4ef">На странице открыть проект <span class="accent" style="font-weight:800">Ejudger</span> → Live Demo (ссылка всегда актуальная)</p>
+        <p style="margin-top:14px;color:var(--muted);font-size:16px">Актуальная demo-ссылка всегда на <a href="https://hiplol.github.io/" target="_blank" style="color:#93c5fd">hiplol.github.io</a> → Ejudger</p>
+      </div>
+      <div class="card accent-border anim d3">
+        <h3 style="margin-bottom:16px">Что показываю</h3>
+        <ul class="demo-points">
+          <li><span class="check">1.</span><span>Подозрительную посылку и её риск-скор</span></li>
+          <li><span class="check">2.</span><span>Объяснение: почему система так решила</span></li>
+          <li><span class="check">3.</span><span>Сравнение с нормальным стилем автора</span></li>
+          <li><span class="check">4.</span><span>Что делать с «серой зоной»</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Сценарий демо: путь преподавателя</h2>
+    <div class="timeline">
+      <div class="titem anim d2"><div class="tn">Шаг 1</div><h4>Открываем Ejudger</h4><p>Переходим на <b>hiplol.github.io</b> → карточка <b>Ejudger</b> → Live Demo. Видим интерфейс анализа.</p></div>
+      <div class="titem anim d3"><div class="tn">Шаг 2</div><h4>Берём подозрительную посылку</h4><p>Выбираем решение, которое выглядит «слишком идеальным» для автора / контекста задачи.</p></div>
+      <div class="titem anim d4"><div class="tn">Шаг 3</div><h4>Смотрим риск-скор</h4><p>Система выдаёт вероятность AI (0–100). Высокий скор = повод проверить вручную.</p></div>
+      <div class="titem anim d5"><div class="tn">Шаг 4</div><h4>Открываем объяснение</h4><p>Смотрим, какие блоки кода и стилевые признаки подняли риск. Это главное отличие от «чёрного ящика».</p></div>
+    </div>
+    <p class="tagline anim d6"><span class="accent">Фокус демо:</span> не просто число, а понятная причина, почему решение подозрительно.</p>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Сценарий демо: разбор и решение</h2>
+    <div class="grid2">
+      <div class="card anim d2"><span class="icon">🧑‍💻</span><h3>Сравниваем с историей автора</h3>
+        <ul><li>Открываем профиль автора</li><li>Смотрим его обычные работы: длина, стиль, конструкции</li><li>Видим резкий скачок стиля в текущей посылке</li><li>Используем cross-check между его решениями</li></ul></div>
+      <div class="card anim d3"><span class="icon">⚖️</span><h3>Принимаем решение по-человечески</h3>
+        <ul><li><span class="yes">Низкий риск</span> — не тратим время</li><li><span class="mid">Серая зона</span> — ручная проверка/разметка</li><li><span class="no">Высокий риск</span> — основание для разговора с автором</li><li>Результат разметки идёт в датасет → модель умнеет</li></ul></div>
+    </div>
+    <div class="card anim d4" style="margin-top:24px;padding:20px 24px"><p style="font-size:20px"><span class="accent" style="font-weight:700">Ценность:</span> преподаватель тратит время только на реально подозрительные случаи, а не проверяет всё подряд.</p></div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Ограничения (честно)</h2>
+    <div class="split">
+      <div class="card anim d2"><h3 style="margin-bottom:8px">Технические ограничения</h3>
+        <div class="risk"><div class="r-icon y">!</div><div><h4>Малый датасет</h4><p>400 примеров, перекос в C++/Codeforces — нужно больше реальных данных.</p></div></div>
+        <div class="risk"><div class="r-icon y">!</div><div><h4>Нужна история автора</h4><p>Стилометрия включается при ≥ 3 работах на одном языке.</p></div></div>
+        <div class="risk"><div class="r-icon y">!</div><div><h4>Тяжёлая модель</h4><p>CodeT5+ 770M на CPU работает не мгновенно.</p></div></div>
+      </div>
+      <div class="card anim d3"><h3 style="margin-bottom:8px">Как это закрывается в проекте</h3>
+        <div class="risk"><div class="r-icon g">✓</div><div><h4>Цикл дообучения</h4><p>Ошибки → разметка → датасет → обучение → новая модель.</p></div></div>
+        <div class="risk"><div class="r-icon g">✓</div><div><h4>Объяснимость</h4><p>Показываем причины, чтобы человек мог проверить вывод.</p></div></div>
+        <div class="risk"><div class="r-icon g">✓</div><div><h4>Риск-скор, не приговор</h4><p>Система помогает отбирать подозрительные работы, а не выносит обвинения.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Безопасность и этика</h2>
+    <div class="grid2">
+      <div class="card anim d2"><span class="icon">🔒</span><h3>Безопасность/эксплуатация</h3>
+        <ul><li>On-prem развёртывание: код студентов не уходит во внешний SaaS</li><li>Сейчас: доверенная локальная сеть (MVP)</li><li>План: секреты в env, роли/доступы, HTTPS, ограничение CORS</li><li>Логирование и метрики качества на реальном потоке</li></ul></div>
+      <div class="card anim d3"><span class="icon">⚖️</span><h3>Этика использования</h3>
+        <ul><li>Результат — <b>вероятность</b>, а не доказательство вины</li><li>Нельзя автоматически наказывать по скору</li><li>Преподаватель принимает финальное решение</li><li>Объяснимость снижает риск «магической» несправедливой оценки</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">План развития</h2>
+    <div class="timeline">
+      <div class="titem anim d2"><div class="tn">Этап 1</div><h4>Качество модели</h4><p>Расширить датасет реальными посылками, калибровать пороги, добавить метрики на живом потоке.</p></div>
+      <div class="titem anim d3"><div class="tn">Этап 2</div><h4>Продукт</h4><p>Единый риск-скор (ML+стиль), уведомления преподавателю, отчёты по контесту.</p></div>
+      <div class="titem anim d4"><div class="tn">Этап 3</div><h4>Надёжность</h4><p>Роли/доступы, env-секреты, HTTPS, бэкапы, CI и тесты пайплайна.</p></div>
+      <div class="titem anim d5"><div class="tn">Этап 4</div><h4>Масштаб</h4><p>Поддержка большего числа языков, оптимизация инференса, интеграция в учебный процесс.</p></div>
+    </div>
+  </section>
+
+
+  <section class="slide">
+    <h2 class="anim d1">Интерактивный разбор кейса</h2>
+    <p class="lead anim d2" style="margin-bottom:18px">Выберите тип посылки — посмотрите, как меняются сигналы и вердикт.</p>
+    <div class="grid2">
+      <div class="anim d3">
+        <div class="quiz-choices" style="margin-bottom:16px">
+          <button class="choice" id="caseBtnHuman" onclick="showCase('human')">Кейс A: обычная работа автора</button>
+          <button class="choice" id="caseBtnGray" onclick="showCase('gray')">Кейс B: пограничная посылка</button>
+          <button class="choice" id="caseBtnAI" onclick="showCase('ai')">Кейс C: подозрение на AI</button>
+        </div>
+        <div class="card" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:end;gap:16px">
+            <div>
+              <div class="muted" style="font-size:13px;text-transform:uppercase;letter-spacing:.08em">AI probability</div>
+              <div class="score-big accent" id="caseScore">12%</div>
+            </div>
+            <div class="score-verdict" id="caseVerdict" style="color:#a3e635">Низкий риск</div>
+          </div>
+          <div class="meter" style="margin-top:14px"><span id="caseBar" style="width:12%;background:linear-gradient(90deg,#86efac,#a3e635)"></span></div>
+          <div class="grid2" style="margin-top:18px;gap:14px">
+            <div class="kpi" style="min-width:0"><div class="v" id="caseStyle" style="font-size:30px">0.62</div><div class="t">style distance<br><span class="muted">(больше = ближе к своему стилю автора)</span></div></div>
+            <div class="kpi" style="min-width:0"><div class="v" id="caseTpl" style="font-size:30px">нет</div><div class="t">template suspected<br><span class="muted">скелет/шаблон</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card anim d4">
+        <h3 id="caseTitle">Кейс A: обычная работа автора</h3>
+        <p id="caseDesc" style="margin-bottom:14px">Решение похоже на предыдущие работы автора: тот же стиль именования, привычная структура, нет резкого скачка сложности оформления.</p>
+        <div class="codebox" id="caseCode" style="font-size:13px;line-height:1.65"><span class="ok">#include &lt;bits/stdc++.h&gt;</span>
+<span class="ok">using namespace std;</span>
+<span class="ok">int main(){</span>
+<span class="ok">    int n,m; cin&gt;&gt;n&gt;&gt;m;</span>
+<span class="ok">    // привычный короткий код автора</span>
+<span class="ok">}</span></div>
+        <div class="reveal-box open" style="margin-top:16px;cursor:default">
+          <div class="reveal-hint" style="cursor:default"><span class="chev" style="transform:rotate(90deg)">▶</span> Интерпретация</div>
+          <div class="reveal-content" id="caseInterp" style="display:block">ML-сигнал низкий, стиль согласован с профилем автора. Система не тратит время преподавателя.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="slide">
+    <h2 class="anim d1">Разбор кейса: почему это подозрительно</h2>
+    <div class="grid2">
+      <div class="card anim d2">
+        <span class="icon">🔴</span>
+        <h3>Что насторожило</h3>
+        <ul>
+          <li>Резкий скачок стиля относительно прошлых работ автора</li>
+          <li>Появились «учебниковые» комментарии и doc-блок</li>
+          <li>Идеальные имена и аккуратная структура «из коробки»</li>
+          <li>Шаблонные оптимизации, которых раньше не было</li>
+        </ul>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="reveal-hint"><span class="chev">▶</span> Показать вердикт системы</div>
+          <div class="reveal-content"><b style="color:#fb7185;font-size:28px">AI: 91%</b><br>Стилевое расстояние до профиля автора: <b>0.11</b> (сильная аномалия).<br>Рекомендация: ручная проверка преподавателем.</div>
+        </div>
+      </div>
+      <div class="card anim d3">
+        <span class="icon">🟢</span>
+        <h3>Что было бы нормой</h3>
+        <ul>
+          <li>Постепенное изменение стиля от контеста к контесту</li>
+          <li>Сохранение привычных конструкций автора</li>
+          <li>Похожие имена переменных/макросы/структура</li>
+          <li>Объяснимый рост навыков (видно по истории)</li>
+        </ul>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="reveal-hint"><span class="chev">▶</span> Важный принцип</div>
+          <div class="reveal-content">Один сигнал не = обвинение. Я показываем <b>риск</b> и <b>объяснение</b>, а финальное решение принимает преподаватель.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Интерактив: пороговые зоны риска</h2>
+    <div class="two-col">
+      <div class="card anim d2">
+        <h3>Подвигайте ползунок</h3>
+        <p class="muted">Посмотрите, как меняется трактовка результата.</p>
+        <div class="meter-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:end;gap:16px">
+            <div class="score-big accent" id="scoreNum">54%</div>
+            <div class="score-verdict warn" id="scoreVerdict">Серая зона</div>
+          </div>
+          <div class="meter" style="margin-top:14px"><span id="scoreBar" style="width:54%;background:linear-gradient(90deg,#fbbf24,#fb923c)"></span></div>
+          <input class="slider-demo" id="scoreSlider" type="range" min="0" max="100" value="54" oninput="updateScore(this.value)">
+          <div class="meter-labels" style="justify-content:center"><span>0 - человек - 40 - серая зона - 60 - AI - 100</span></div>
+        </div>
+      </div>
+      <div class="anim d3">
+        <div class="zone" id="zoneGreen"><h3 style="color:#a3e635">0–39%: низкий риск</h3><p>Обычно не требует внимания. Можно тратить время на другие кейсы.</p></div>
+        <div class="zone active" id="zoneYellow"><h3 style="color:#fbbf24">40–60%: серая зона</h3><p>Лучший кандидат для ручной проверки и разметки. Здесь система учится.</p></div>
+        <div class="zone" id="zoneRed"><h3 style="color:#fb7185">61–100%: высокий риск</h3><p>Сильный повод открыть объяснение, профиль автора и провести разговор.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Как выглядит профиль автора</h2>
+    <div class="grid2">
+      <div class="mock anim d2">
+        <div class="mock-top"><span class="d"></span><span class="d"></span><span class="d"></span><span style="margin-left:10px;color:#93a4b8;font-size:13px">Ejudger / author profile</span></div>
+        <div class="mock-body">
+          <div style="font-size:20px;font-weight:700;margin-bottom:6px">Петров П. <span class="muted" style="font-size:14px;font-weight:500">(C++)</span></div>
+          <div style="color:#9fb0c3;font-size:14px;margin-bottom:16px">7 работ в профиле • консенсус построен</div>
+          <div class="verdict-row"><span>Средняя длина решения</span><span>42 строки</span></div>
+          <div class="verdict-row"><span>Комментарии</span><span>редко</span></div>
+          <div class="verdict-row"><span>Макросы</span><span>нет</span></div>
+          <div class="verdict-row"><span>Именование</span><span>короткое (i, j, n, m)</span></div>
+          <div class="verdict-row"><span>Последняя посылка</span><span class="danger" style="font-weight:700">аномалия</span></div>
+        </div>
+      </div>
+      <div class="anim d3">
+        <div class="card" style="margin-bottom:18px">
+          <h3>Зачем это преподавателю</h3>
+          <ul>
+            <li>Видно, что для автора «нормально»</li>
+            <li>Видно, где стиль резко поменялся</li>
+            <li>Можно сравнить конкретные работы (cross-check)</li>
+            <li>Легче вести честный разговор по фактам</li>
+          </ul>
+        </div>
+        <div class="reveal-box" onclick="toggleReveal(this)">
+          <div class="reveal-hint"><span class="chev">▶</span> Что значит «консенсус»</div>
+          <div class="reveal-content">Это агрегированный стилевой профиль автора по его прошлым работам. Он строится только когда данных достаточно (≥ 3 работ, ≥ 10 строк, один язык), чтобы не делать выводы на шуме.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="slide">
+    <h2 class="anim d1">Почему выбрана платформа ejudge</h2>
+    <div class="grid2">
+      <div class="card accent-border anim d2">
+        <span class="icon">🏁</span>
+        <h3>Практическая причина</h3>
+        <ul>
+          <li><b>ejudge</b> — одна из самых частых платформ для проведения олимпиад и учебных контестов.</li>
+          <li>Именно там преподаватели реально сталкиваются с потоком посылок и вопросом авторства.</li>
+          <li>Интеграция с реальной системой даёт практическую пользу, а не только прототип «в вакууме».</li>
+        </ul>
+      </div>
+      <div class="card anim d3">
+        <span class="icon">🔧</span>
+        <h3>Техническая причина</h3>
+        <ul>
+          <li>У ejudge есть понятный контур данных: MariaDB (runs) + архив исходников.</li>
+          <li>Можно встроить индикатор прямо в интерфейс (<code>serve-control</code>) без переписывания ядра ejudge.</li>
+          <li>Систему можно развернуть рядом через Docker Compose и nginx.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card anim d4" style="margin-top:24px;padding:20px 24px">
+      <p><span class="accent" style="font-weight:700">Вывод:</span> ejudge — удачная точка интеграции, потому что это массовая контестная платформа с реальным рабочим процессом преподавателя.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Развёртывание и состав системы</h2>
+    <div class="grid2">
+      <div class="card anim d2">
+        <span class="icon">🐳</span>
+        <h3>Docker Compose (реальный контур)</h3>
+        <ul>
+          <li><b>mariadb</b> — база ejudge (источник runs)</li>
+          <li><b>ejudge</b> — контестная система + инъекция <code>ai_detector.js</code></li>
+          <li><b>ai-detector</b> — FastAPI, мониторинг, инференс, обучение</li>
+          <li><b>nginx</b> — единая точка входа (порт 90), проксирование API/UI</li>
+        </ul>
+      </div>
+      <div class="card anim d3">
+        <span class="icon">🗂️</span>
+        <h3>Артефакты и данные</h3>
+        <ul>
+          <li><code>labels.db</code> — результаты, состояние, кэш консенсусов</li>
+          <li><code>dataset.db</code> — обучающая выборка</li>
+          <li><code>models/</code> — classifier.pkl + meta.json + cache</li>
+          <li><code>codet5/</code> — локальные веса CodeT5+ 770M</li>
+          <li>Архив исходников ejudge монтируется read-only для анализа</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card anim d4" style="margin-top:24px;padding:20px 24px">
+      <p><span class="accent" style="font-weight:700">Практический смысл:</span> система разворачивается рядом с существующим ejudge и не требует менять процесс сдачи решений студентами.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Как модель обучается и улучшается</h2>
+    <div class="timeline">
+      <div class="titem anim d2"><div class="tn">1</div><h4>Сбор данных</h4><p>Посылки ejudge + ручная разметка спорных случаев. Примеры сохраняются в <code>dataset.db</code>.</p></div>
+      <div class="titem anim d3"><div class="tn">2</div><h4>Подготовка</h4><p><code>prepare_train.py</code> формирует выборку. Эмбеддинги считаются CodeT5+ (с кэшем).</p></div>
+      <div class="titem anim d4"><div class="tn">3</div><h4>Обучение</h4><p><code>train.py</code> обучает LightGBM, сохраняет <code>classifier.pkl</code> и <code>meta.json</code>.</p></div>
+      <div class="titem anim d5"><div class="tn">4</div><h4>Обновление</h4><p>Сервис подхватывает новую модель без перезапуска. Результаты остаются трассируемыми по версии.</p></div>
+    </div>
+    <div class="card anim d6" style="margin-top:24px;padding:20px 24px">
+      <p><span class="accent" style="font-weight:700">Итог:</span> ошибки разбора становятся новыми обучающими примерами — качество системы растёт на реальном контуре.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Практический эффект для преподавателя</h2>
+    <div class="grid2">
+      <div class="card anim d2">
+        <span class="icon">⏱️</span>
+        <h3>До Ejudger</h3>
+        <ul>
+          <li>Просмотр потока посылок вручную</li>
+          <li>Сложно заметить AI-код без совпадений</li>
+          <li>Много времени уходит на «ложные» проверки</li>
+          <li>Решение часто основано на интуиции</li>
+        </ul>
+      </div>
+      <div class="card accent-border anim d3">
+        <span class="icon">🎯</span>
+        <h3>После Ejudger</h3>
+        <ul>
+          <li>Автоматическая приоритизация подозрительных работ</li>
+          <li>Понятный риск-скор и объяснение причин</li>
+          <li>Быстрый переход к профилю автора и истории</li>
+          <li>Фокус времени преподавателя на реальных рисках</li>
+        </ul>
+      </div>
+    </div>
+    <div class="kpi-row anim d4">
+      <div class="kpi"><div class="v">меньше</div><div class="t">ручного просмотра заведомо нормальных работ</div></div>
+      <div class="kpi"><div class="v">быстрее</div><div class="t">разбор спорной посылки (есть объяснение и профиль)</div></div>
+      <div class="kpi"><div class="v">точнее</div><div class="t">решение преподавателя за счёт двух сигналов</div></div>
+    </div>
+  </section>
+  <section class="slide">
+    <h2 class="anim d1">Интеграция прямо в ejudge</h2>
+    <div class="two-col">
+      <div class="card accent-border anim d2">
+        <span class="icon">🧩</span>
+        <h3>Внутри serve-control</h3>
+        <ul>
+          <li>В таблице посылок ejudge появляется колонка <b>AI %</b></li>
+          <li>Рядом — колонка <b>Профиль</b> (клик → профиль автора)</li>
+          <li>Также видна <b>Style d</b> и метки подозрительности</li>
+          <li>Клик по AI % открывает подробный разбор посылки</li>
+        </ul>
+      </div>
+      <div class="card anim d3">
+        <span class="icon">⚙️</span>
+        <h3>Как это устроено</h3>
+        <ul>
+          <li><code>ai_detector.js</code> инжектируется в футеры ejudge (Dockerfile.ejudge)</li>
+          <li>Скрипт находит таблицу runs и contest_id</li>
+          <li>Подтягивает данные из <code>/api/contest/{cid}/submissions</code></li>
+          <li>Работает прямо в <code>cgi-bin/serve-control</code> без изменения исходников ejudge</li>
+        </ul>
+      </div>
+    </div>
+    <p class="tagline anim d4"><span class="accent">Результат:</span> преподаватель видит риск и профиль автора там, где он и так проверяет посылки.</p>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Что уже готово (MVP)</h2>
+    <div class="grid2">
+      <div class="card accent-border anim d2"><span class="icon">✅</span><h3>Работает уже сейчас</h3>
+        <ul><li>Автоматический захват и анализ посылок ejudge</li><li>ML-скор + стилометрия автора</li><li>Объяснение вердикта (LOO + style diff)</li><li>Веб-портал, профили, cross-check</li><li>Разметка и дообучение из интерфейса</li><li>Docker Compose развёртывание</li></ul></div>
+      <div class="card anim d3"><span class="icon">📦</span><h3>Артефакты проекта</h3>
+        <ul><li><code>service.py</code> — API + мониторинг + инференс</li><li><code>code_classifier.py</code> — CodeT5+ + LightGBM</li><li><code>style_fingerprint.py</code> — стиль автора</li><li><code>app.py</code> — desktop GUI</li><li><code>train.py / prepare_train.py</code> — обучение</li><li><code>docker-compose.yaml</code> — деплой</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide center">
+    <div class="pill anim d1"><span class="pulse"></span> Ejudger / Code Antiplagiat</div>
+    <h1 class="anim d2">Ловим не совпадения.<br><span class="accent">Ловим аномалии.</span></h1>
+    <p class="lead anim d3">AI-генерация кода оставляет следы — система помогает преподавателю увидеть их вовремя.</p>
+    <div class="url-box anim d4" style="margin-top:30px"><span style="font-size:26px">👉</span><a class="link" href="https://hiplol.github.io/" target="_blank" rel="noopener">hiplol.github.io</a></div>
+    <p class="anim d5" style="margin-top:16px;font-size:24px;color:#dbe4ef">Проект: <span class="accent" style="font-weight:800">Ejudger</span> (Live Demo на странице)</p>
+    <p class="tagline anim d6">Разработчик: Алексей Григорьев • Спасибо за внимание! Вопросы?</p>
+  </section>
+
+  <div class="footer">
+    <div><span class="brand"><span class="dot"></span> Ejudger AI Detector</span></div>
+    <div class="controls">
+      <div class="progress"><span id="prog"></span></div>
+      <span id="counter" style="min-width:52px;text-align:right">1/22</span>
+      <button class="btn" id="prev" aria-label="Previous">←</button>
+      <button class="btn" id="next" aria-label="Next">→</button>
+      <span class="kbd">← → / Space</span>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  // interactive helpers
+  function toggleReveal(el){ el.classList.toggle('open'); }
+  function toggleFaq(el){ el.classList.toggle('open'); }
+  function toggleCheck(el){ el.classList.toggle('done'); const box = el.querySelector('.box'); if(box) box.textContent = el.classList.contains('done') ? '✓' : ''; }
+  function pickQuiz(btn, correct, resultId){
+    const wrap = btn.parentElement;
+    wrap.querySelectorAll('.choice').forEach(b=>{ b.classList.remove('correct','wrong'); });
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    const res = document.getElementById(resultId);
+    if(res){
+      res.innerHTML = correct
+        ? '<b style="color:#a3e635">Верно.</b> Резкий скачок стиля + шаблонные AI-признаки = повод для проверки. Система покажет риск и объяснение, а не вынесет приговор.'
+        : '<b style="color:#fbbf24">Почти.</b> Сам по себе код может выглядеть нормально, но сочетание "скачок стиля автора" + "AI-паттерны" делает случай подозрительным. Правильный ответ: нужна проверка.';
+    }
+  }
+  function updateScore(v){
+    const n = parseInt(v,10);
+    const num = document.getElementById('scoreNum');
+    const verdict = document.getElementById('scoreVerdict');
+    const bar = document.getElementById('scoreBar');
+    if(num) num.textContent = n + '%';
+    if(bar){
+      bar.style.width = n + '%';
+      if(n < 40){ bar.style.background='linear-gradient(90deg,#86efac,#a3e635)'; }
+      else if(n <= 60){ bar.style.background='linear-gradient(90deg,#fbbf24,#fb923c)'; }
+      else { bar.style.background='linear-gradient(90deg,#fb7185,#ef4444)'; }
+    }
+    const zG=document.getElementById('zoneGreen'), zY=document.getElementById('zoneYellow'), zR=document.getElementById('zoneRed');
+    [zG,zY,zR].forEach(z=>z&&z.classList.remove('active'));
+    if(n < 40){ if(verdict){verdict.textContent='Низкий риск'; verdict.className='score-verdict'; verdict.style.color='#a3e635';} zG&&zG.classList.add('active'); }
+    else if(n <= 60){ if(verdict){verdict.textContent='Серая зона'; verdict.className='score-verdict'; verdict.style.color='#fbbf24';} zY&&zY.classList.add('active'); }
+    else { if(verdict){verdict.textContent='Высокий риск'; verdict.className='score-verdict'; verdict.style.color='#fb7185';} zR&&zR.classList.add('active'); }
+  }
+  const pollState = {manual:0,moss:0,ban:0,ejudger:0};
+  function votePoll(key){
+    pollState[key] = (pollState[key]||0) + 1;
+    renderPoll();
+  }
+  function resetPoll(){ Object.keys(pollState).forEach(k=>pollState[k]=0); renderPoll(); }
+  function renderPoll(){
+    const total = Object.values(pollState).reduce((a,b)=>a+b,0) || 1;
+    Object.keys(pollState).forEach(k=>{
+      const v = pollState[k];
+      const pct = Math.round((v/total)*100);
+      const bar = document.getElementById('poll-'+k);
+      const label = document.getElementById('poll-'+k+'-v');
+      if(bar) bar.style.width = (total===1 && v===0 ? 0 : pct) + '%';
+      if(label) label.textContent = v;
+    });
+  }
+
+
+  function showCase(kind){
+    const data = {
+      human: {
+        score: 12, verdict: 'Низкий риск', color: '#a3e635', bar: 'linear-gradient(90deg,#86efac,#a3e635)', width:'12%',
+        style: '0.62', tpl: 'нет',
+        title: 'Кейс A: обычная работа автора',
+        desc: 'Решение похоже на предыдущие работы автора: тот же стиль именования, привычная структура, нет резкого скачка сложности оформления.',
+        code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="ok">int main(){</span>\n<span class="ok">    int n,m; cin&gt;&gt;n&gt;&gt;m;</span>\n<span class="ok">    // привычный короткий код автора</span>\n<span class="ok">}</span>',
+        interp: 'ML-сигнал низкий, стиль согласован с профилем автора. Система не тратит время преподавателя.'
+      },
+      gray: {
+        score: 54, verdict: 'Серая зона', color: '#fbbf24', bar: 'linear-gradient(90deg,#fbbf24,#fb923c)', width:'54%',
+        style: '0.34', tpl: 'нет',
+        title: 'Кейс B: пограничная посылка',
+        desc: 'Код местами необычен для автора, но прямых шаблонных признаков мало. Это кандидат на ручную проверку и разметку.',
+        code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="hl">vector&lt;int&gt; solve(vector&lt;int&gt;&amp; a){ /* аккуратная декомпозиция */ }</span>\n<span class="ok">int main(){ ios::sync_with_stdio(false); cin.tie(NULL);</span>\n<span class="hl">    // стиль частично отличается от предыдущих работ</span>\n<span class="ok">}</span>',
+        interp: 'Сигналы противоречивы: часть признаков нейтральна, часть отклоняется от профиля. Лучшая стратегия — ручная проверка и добавление в обучающую выборку.'
+      },
+      ai: {
+        score: 91, verdict: 'Высокий риск', color: '#fb7185', bar: 'linear-gradient(90deg,#fb7185,#ef4444)', width:'91%',
+        style: '0.11', tpl: 'возможен',
+        title: 'Кейс C: подозрение на AI',
+        desc: 'Резкий скачок относительно истории автора: появились док-комментарии, идеальная декомпозиция и шаблонные конструкции.',
+        code: '<span class="hl">/** Reads input and computes answer. O(n log n). */</span>\n<span class="hl">vector&lt;long long&gt; build(const vector&lt;int&gt;&amp; a) { ... }</span>\n<span class="hl">int main(){ ios::sync_with_stdio(false); cin.tie(nullptr);</span>\n<span class="ok">    // но логика задачи решена корректно</span>\n<span class="ok">}</span>',
+        interp: 'Высокий ML-скор + сильное стилевое отклонение от профиля автора. Это не автоматическое обвинение, а приоритетный случай для проверки преподавателем.'
+      }
+    };
+    const d = data[kind]; if(!d) return;
+    document.getElementById('caseScore').textContent = d.score + '%';
+    document.getElementById('caseScore').style.color = d.color;
+    const v = document.getElementById('caseVerdict'); v.textContent = d.verdict; v.style.color = d.color;
+    const bar = document.getElementById('caseBar'); bar.style.width = d.width; bar.style.background = d.bar;
+    document.getElementById('caseStyle').textContent = d.style;
+    document.getElementById('caseTpl').textContent = d.tpl;
+    document.getElementById('caseTitle').textContent = d.title;
+    document.getElementById('caseDesc').textContent = d.desc;
+    document.getElementById('caseCode').innerHTML = d.code;
+    document.getElementById('caseInterp').textContent = d.interp;
+    ['human','gray','ai'].forEach(k=>{
+      const b=document.getElementById('caseBtn'+k.charAt(0).toUpperCase()+k.slice(1));
+      if(b){ b.classList.toggle('correct', k===kind); b.classList.toggle('wrong', false); }
+    });
+  }
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  function animateCounters(slide){
+    slide.querySelectorAll('.counter').forEach(el => {
+      const target = parseInt(el.dataset.target, 10);
+      if (!target) return;
+      const duration = 1200;
+      const start = performance.now();
+      function tick(now){
+        const p = Math.min((now - start) / duration, 1);
+        const val = Math.floor(p * target);
+        el.textContent = val.toLocaleString('ru-RU');
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString('ru-RU');
+      }
+      el.textContent = '0';
+      requestAnimationFrame(tick);
+    });
+    const bar = slide.querySelector('#demoMeterBar');
+    if (bar){ bar.style.width = '0%'; setTimeout(()=>{ bar.style.width = '91%'; }, 250); }
+  }
+  function show(n){
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    document.getElementById('counter').textContent = (i+1) + '/' + slides.length;
+    document.getElementById('prog').style.width = (((i+1)/slides.length)*100) + '%';
+    location.hash = '#' + (i+1);
+    animateCounters(slides[i]);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    if (e.key === 'Home') { e.preventDefault(); show(0); }
+    if (e.key === 'End') { e.preventDefault(); show(slides.length-1); }
+  });
+  let sx = null;
+  document.addEventListener('touchstart', e => sx = e.changedTouches[0].clientX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+  const m = location.hash.match(/^#(\d+)$/);
+  if (m) { const n = parseInt(m[1],10)-1; if (n>=0 && n<slides.length) i = n; }
+  show(i);
+  try{ showCase('human'); }catch(e){}
+</script>
+</body>
+</html>
