@@ -70,7 +70,7 @@
   .flow .arrow{display:flex;align-items:center;color:var(--accent);font-size:28px;font-weight:700;padding:0 2px}
   .compare{width:100%;border-collapse:separate;border-spacing:0 10px;margin-top:8px}
   .compare th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:0 16px 6px 16px;font-weight:600}
-  .compare td{background:rgba(255,255,255,.04);padding:16px 16px;font-size:16px;color:#dce5f0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .compare td{background:rgba(255,255,255,.04);padding:12px 14px;font-size:15px;color:#dce5f0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
   .compare td:first-child{border-left:1px solid var(--border);border-radius:14px 0 0 14px;font-weight:600;color:#fff}
   .compare td:last-child{border-right:1px solid var(--border);border-radius:0 14px 14px 0}
   .compare tr.highlight td{background:rgba(163,230,53,.1);border-color:rgba(163,230,53,.28)}
@@ -131,6 +131,15 @@
   .titem p{font-size:14px;color:#c8d3e0;line-height:1.5}
   .big-quote{font-family:'Space Grotesk',sans-serif;font-size:46px;line-height:1.2;max-width:1050px;letter-spacing:-.02em}
   .mini{font-size:14px;color:var(--muted);margin-top:14px}
+  .section-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);color:#93c5fd;font-size:12px;font-weight:700;margin-bottom:16px;width:fit-content}
+  .metric{padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  .metric .mv{font-family:'Space Grotesk',sans-serif;font-size:34px;color:var(--accent);font-weight:700}
+  .metric .ml{font-size:14px;color:#c9d5e3;margin-top:6px;line-height:1.4}
+  .table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  .table th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:0 14px}
+  .table td{background:rgba(255,255,255,.04);padding:14px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:15px;color:#dce5f0}
+  .table td:first-child{border-left:1px solid var(--border);border-radius:12px 0 0 12px;font-weight:600;color:#fff}
+  .table td:last-child{border-right:1px solid var(--border);border-radius:0 12px 12px 0}
   @media (max-width:1100px){
     .slide{padding:36px 28px 84px 28px;overflow-y:auto}
     h1{font-size:48px} h2{font-size:38px} .lead{font-size:19px}
@@ -145,7 +154,6 @@
 </head>
 <body>
 <div class="deck" id="deck">
-
   <section class="slide active center">
     <div class="pill anim d1"><span class="pulse"></span> live demo на hiplol.github.io → Ejudger</div>
     <h1 class="anim d2">Что если решение сдал<br><span class="accent">не студент, а ИИ?</span></h1>
@@ -209,6 +217,13 @@
   </section>
 
   <section class="slide">
+    <h2 class="anim d1">Критерии успеха MVP</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Технические</h3><ul><li>Новая посылка в ejudge анализируется автоматически</li><li>Сохраняются prob, версия модели, style-данные</li><li>Сервис поднимается через Docker Compose</li><li>Дообучение и замена модели без перезапуска</li></ul></div>
+      <div class="card anim d3"><h3>Пользовательские</h3><ul><li>Жюри видит риск-скор прямо в ejudge</li><li>Есть объяснение, почему решение подозрительно</li><li>Есть профиль автора и история</li><li>Серая зона уходит на ручную проверку</li></ul></div>
+    </div>
+  </section>
+  <section class="slide">
     <h2 class="anim d1">Задачи, которые я решил</h2>
     <div class="grid2">
       <div class="card anim d2"><h3>Продукт и интеграция</h3>
@@ -263,6 +278,7 @@
       <div class="stat card anim d5"><div class="num">On-prem</div><div class="label">данные остаются в контуре учреждения</div></div>
     </div>
   </section>
+
 
   <section class="slide">
     <h2 class="anim d1">Как работает ML-часть</h2>
@@ -349,6 +365,13 @@
     </div>
   </section>
 
+  <section class="slide">
+    <h2 class="anim d1">Ограничения текущей модели</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Ограничения</h3><ul><li>Датасет небольшой (400 примеров)</li><li>Основной домен — C++ / задачи Codeforces</li><li>Офлайн-метрики не равны реальному потоку</li><li>Нужна калибровка порогов под конкретный контур</li></ul></div>
+      <div class="card anim d3"><h3>Что это значит на практике</h3><ul><li>Использовать как фильтр риска</li><li>Серую зону проверять вручную</li><li>Собирать локальные данные и дообучать</li><li>Порог 40/60 — стартовая точка</li></ul></div>
+    </div>
+  </section>
   <section class="slide">
     <h2 class="anim d1">Конкуренты и ниша проекта</h2>
     <table class="compare anim d2">
@@ -575,7 +598,6 @@
     </div>
   </section>
 
-
   <section class="slide">
     <h2 class="anim d1">Почему выбрана платформа ejudge</h2>
     <div class="grid2">
@@ -603,6 +625,16 @@
     </div>
   </section>
 
+  <section class="slide">
+    <div class="section-tag anim d1">Практика</div>
+    <h2 class="anim d2">Сценарий использования на олимпиаде (800 участников)</h2>
+    <div class="timeline">
+      <div class="titem anim d2"><div class="tn">До тура</div><h4>Подготовка</h4><p>Развернуть систему, проверить доступ к ejudge, прогнать тестовый контест, настроить пороги.</p></div>
+      <div class="titem anim d3"><div class="tn">Во время тура</div><h4>Сбор</h4><p>Сервис автоматически собирает и анализирует посылки. Жюри смотрит только высокий риск/серую зону.</p></div>
+      <div class="titem anim d4"><div class="tn">После тура</div><h4>Проверка</h4><p>Разбор подозрительных случаев: объяснение, профиль автора, cross-check, решение жюри.</p></div>
+      <div class="titem anim d5"><div class="tn">После этапа</div><h4>Улучшение</h4><p>Разметка кейсов, дообучение модели, обновление порогов под реальный поток.</p></div>
+    </div>
+  </section>
   <section class="slide">
     <h2 class="anim d1">Развёртывание и состав системы</h2>
     <div class="grid2">
@@ -634,6 +666,14 @@
   </section>
 
   <section class="slide">
+    <div class="section-tag anim d1">Данные</div>
+    <h2 class="anim d2">Откуда берутся данные для обучения</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Человеческие решения</h3><ul><li>Парсинг Codeforces-решений</li><li>Локальные папки с решениями</li><li>Размеченные посылки из ejudge</li></ul></div>
+      <div class="card anim d3"><h3>AI-решения</h3><ul><li>Сбор через <code>generate_ai_data.py</code></li><li>Ручное добавление примеров</li><li>Накопление кейсов из реальной практики</li></ul></div>
+    </div>
+  </section>
+  <section class="slide">
     <h2 class="anim d1">Как модель обучается и улучшается</h2>
     <div class="timeline">
       <div class="titem anim d2"><div class="tn">1</div><h4>Сбор данных</h4><p>Посылки ejudge + ручная разметка спорных случаев. Примеры сохраняются в <code>dataset.db</code>.</p></div>
@@ -646,6 +686,23 @@
     </div>
   </section>
 
+  <section class="slide">
+    <div class="section-tag anim d1">Деплой</div>
+    <h2 class="anim d2">Безопасность и приватность</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Что уже подходит для приватного контура</h3><ul><li>On-prem развёртывание в Docker</li><li>Данные посылок остаются локально</li><li>Можно переносить образы/тома офлайн (без интернета)</li><li>Работа рядом с локальным ejudge</li></ul></div>
+      <div class="card anim d3"><h3>Что нужно усилить для продакшена</h3><ul><li>Вынести пароли/токены в переменные окружения</li><li>Ограничить CORS и доступ по сети</li><li>Добавить HTTPS/reverse proxy auth</li><li>Разделить роли (админ/жюри)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="anim d1">Что получает жюри в реальной работе</h2>
+    <div class="grid3">
+      <div class="metric anim d2"><div class="mv">Фокус</div><div class="ml">Сразу видно, какие посылки проверять в первую очередь.</div></div>
+      <div class="metric anim d3"><div class="mv">Контекст</div><div class="ml">Есть история автора и объяснение, а не только число.</div></div>
+      <div class="metric anim d4"><div class="mv">Скорость</div><div class="ml">Меньше ручного перебора заведомо нормальных решений.</div></div>
+    </div>
+  </section>
   <section class="slide">
     <h2 class="anim d1">Практический эффект для преподавателя</h2>
     <div class="grid2">
@@ -704,6 +761,20 @@
   </section>
 
   <section class="slide">
+    <div class="section-tag anim d1">План</div>
+    <h2 class="anim d2">Технический roadmap</h2>
+    <table class="table anim d2">
+      <thead><tr><th>Направление</th><th>Следующий шаг</th><th>Эффект</th></tr></thead>
+      <tbody>
+        <tr><td>Модель</td><td>Больше реальных размеченных посылок</td><td>Выше устойчивость на реальном потоке</td></tr>
+        <tr><td>Скоринг</td><td>Единый risk-score (ML + стиль)</td><td>Проще интерпретация для жюри</td></tr>
+        <tr><td>Производительность</td><td>Оптимизация инференса/батчинг</td><td>Быстрее обработка больших контестов</td></tr>
+        <tr><td>Безопасность</td><td>Роли, env-секреты, HTTPS</td><td>Готовность к внешнему контуру</td></tr>
+        <tr><td>Качество</td><td>Тесты пайплайна и CI</td><td>Надёжность развития проекта</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="slide">
     <h2 class="anim d1">Что уже готово (MVP)</h2>
     <div class="grid2">
       <div class="card accent-border anim d2"><span class="icon">✅</span><h3>Работает уже сейчас</h3>
@@ -713,6 +784,14 @@
     </div>
   </section>
 
+  <section class="slide">
+    <div class="section-tag anim d1">Итог</div>
+    <h2 class="anim d2">Что отличает Ejudger</h2>
+    <div class="grid2">
+      <div class="card anim d2"><h3>Не просто детектор</h3><ul><li>Интеграция с реальным ejudge</li><li>Профиль автора и cross-check</li><li>Объяснение вердикта</li><li>Разметка и дообучение</li></ul></div>
+      <div class="card accent-border anim d3"><h3>Практическая ценность</h3><ul><li>Фокусирует внимание жюри</li><li>Работает в локальном контуре</li><li>Помогает в реальном сценарии олимпиады</li><li>Развит как solo-проект от прототипа до MVP</li></ul></div>
+    </div>
+  </section>
   <section class="slide center">
     <div class="pill anim d1"><span class="pulse"></span> Ejudger / Code Antiplagiat</div>
     <h1 class="anim d2">Ловим не совпадения.<br><span class="accent">Ловим аномалии.</span></h1>
@@ -726,7 +805,7 @@
     <div><span class="brand"><span class="dot"></span> Ejudger AI Detector</span></div>
     <div class="controls">
       <div class="progress"><span id="prog"></span></div>
-      <span id="counter" style="min-width:52px;text-align:right">1/22</span>
+      <span id="counter" style="min-width:52px;text-align:right">1/40</span>
       <button class="btn" id="prev" aria-label="Previous">←</button>
       <button class="btn" id="next" aria-label="Next">→</button>
       <span class="kbd">← → / Space</span>
@@ -735,7 +814,6 @@
 </div>
 
 <script>
-
   // interactive helpers
   function toggleReveal(el){ el.classList.toggle('open'); }
   function toggleFaq(el){ el.classList.toggle('open'); }
@@ -770,10 +848,7 @@
     else { if(verdict){verdict.textContent='Высокий риск'; verdict.className='score-verdict'; verdict.style.color='#fb7185';} zR&&zR.classList.add('active'); }
   }
   const pollState = {manual:0,moss:0,ban:0,ejudger:0};
-  function votePoll(key){
-    pollState[key] = (pollState[key]||0) + 1;
-    renderPoll();
-  }
+  function votePoll(key){ pollState[key] = (pollState[key]||0) + 1; renderPoll(); }
   function resetPoll(){ Object.keys(pollState).forEach(k=>pollState[k]=0); renderPoll(); }
   function renderPoll(){
     const total = Object.values(pollState).reduce((a,b)=>a+b,0) || 1;
@@ -786,52 +861,29 @@
       if(label) label.textContent = v;
     });
   }
-
-
   function showCase(kind){
     const data = {
-      human: {
-        score: 12, verdict: 'Низкий риск', color: '#a3e635', bar: 'linear-gradient(90deg,#86efac,#a3e635)', width:'12%',
-        style: '0.62', tpl: 'нет',
-        title: 'Кейс A: обычная работа автора',
-        desc: 'Решение похоже на предыдущие работы автора: тот же стиль именования, привычная структура, нет резкого скачка сложности оформления.',
-        code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="ok">int main(){</span>\n<span class="ok">    int n,m; cin&gt;&gt;n&gt;&gt;m;</span>\n<span class="ok">    // привычный короткий код автора</span>\n<span class="ok">}</span>',
-        interp: 'ML-сигнал низкий, стиль согласован с профилем автора. Система не тратит время преподавателя.'
-      },
-      gray: {
-        score: 54, verdict: 'Серая зона', color: '#fbbf24', bar: 'linear-gradient(90deg,#fbbf24,#fb923c)', width:'54%',
-        style: '0.34', tpl: 'нет',
-        title: 'Кейс B: пограничная посылка',
-        desc: 'Код местами необычен для автора, но прямых шаблонных признаков мало. Это кандидат на ручную проверку и разметку.',
-        code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="hl">vector&lt;int&gt; solve(vector&lt;int&gt;&amp; a){ /* аккуратная декомпозиция */ }</span>\n<span class="ok">int main(){ ios::sync_with_stdio(false); cin.tie(NULL);</span>\n<span class="hl">    // стиль частично отличается от предыдущих работ</span>\n<span class="ok">}</span>',
-        interp: 'Сигналы противоречивы: часть признаков нейтральна, часть отклоняется от профиля. Лучшая стратегия — ручная проверка и добавление в обучающую выборку.'
-      },
-      ai: {
-        score: 91, verdict: 'Высокий риск', color: '#fb7185', bar: 'linear-gradient(90deg,#fb7185,#ef4444)', width:'91%',
-        style: '0.11', tpl: 'возможен',
-        title: 'Кейс C: подозрение на AI',
-        desc: 'Резкий скачок относительно истории автора: появились док-комментарии, идеальная декомпозиция и шаблонные конструкции.',
-        code: '<span class="hl">/** Reads input and computes answer. O(n log n). */</span>\n<span class="hl">vector&lt;long long&gt; build(const vector&lt;int&gt;&amp; a) { ... }</span>\n<span class="hl">int main(){ ios::sync_with_stdio(false); cin.tie(nullptr);</span>\n<span class="ok">    // но логика задачи решена корректно</span>\n<span class="ok">}</span>',
-        interp: 'Высокий ML-скор + сильное стилевое отклонение от профиля автора. Это не автоматическое обвинение, а приоритетный случай для проверки преподавателем.'
-      }
+      human: { score: 12, verdict: 'Низкий риск', color: '#a3e635', bar: 'linear-gradient(90deg,#86efac,#a3e635)', width:'12%', style: '0.62', tpl: 'нет', title: 'Кейс A: обычная работа автора', desc: 'Решение похоже на предыдущие работы автора: тот же стиль именования, привычная структура, нет резкого скачка сложности оформления.', code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="ok">int main(){</span>\n<span class="ok">    int n,m; cin&gt;&gt;n&gt;&gt;m;</span>\n<span class="ok">    // привычный короткий код автора</span>\n<span class="ok">}</span>', interp: 'ML-сигнал низкий, стиль согласован с профилем автора. Система не тратит время преподавателя.' },
+      gray:  { score: 54, verdict: 'Серая зона', color: '#fbbf24', bar: 'linear-gradient(90deg,#fbbf24,#fb923c)', width:'54%', style: '0.34', tpl: 'нет', title: 'Кейс B: пограничная посылка', desc: 'Код местами необычен для автора, но прямых шаблонных признаков мало. Это кандидат на ручную проверку и разметку.', code: '<span class="ok">#include &lt;bits/stdc++.h&gt;</span>\n<span class="ok">using namespace std;</span>\n<span class="hl">vector&lt;int&gt; solve(vector&lt;int&gt;&amp; a){ /* аккуратная декомпозиция */ }</span>\n<span class="ok">int main(){ ios::sync_with_stdio(false); cin.tie(NULL);</span>\n<span class="hl">    // стиль частично отличается от предыдущих работ</span>\n<span class="ok">}</span>', interp: 'Сигналы противоречивы: часть признаков нейтральна, часть отклоняется от профиля. Лучшая стратегия — ручная проверка и добавление в обучающую выборку.' },
+      ai:    { score: 91, verdict: 'Высокий риск', color: '#fb7185', bar: 'linear-gradient(90deg,#fb7185,#ef4444)', width:'91%', style: '0.11', tpl: 'возможен', title: 'Кейс C: подозрение на AI', desc: 'Резкий скачок относительно истории автора: появились док-комментарии, идеальная декомпозиция и шаблонные конструкции.', code: '<span class="hl">/** Reads input and computes answer. O(n log n). */</span>\n<span class="hl">vector&lt;long long&gt; build(const vector&lt;int&gt;&amp; a) { ... }</span>\n<span class="hl">int main(){ ios::sync_with_stdio(false); cin.tie(nullptr);</span>\n<span class="ok">    // но логика задачи решена корректно</span>\n<span class="ok">}</span>', interp: 'Высокий ML-скор + сильное стилевое отклонение от профиля автора. Это не автоматическое обвинение, а приоритетный случай для проверки преподавателем.' }
     };
     const d = data[kind]; if(!d) return;
-    document.getElementById('caseScore').textContent = d.score + '%';
-    document.getElementById('caseScore').style.color = d.color;
-    const v = document.getElementById('caseVerdict'); v.textContent = d.verdict; v.style.color = d.color;
-    const bar = document.getElementById('caseBar'); bar.style.width = d.width; bar.style.background = d.bar;
-    document.getElementById('caseStyle').textContent = d.style;
-    document.getElementById('caseTpl').textContent = d.tpl;
-    document.getElementById('caseTitle').textContent = d.title;
-    document.getElementById('caseDesc').textContent = d.desc;
-    document.getElementById('caseCode').innerHTML = d.code;
-    document.getElementById('caseInterp').textContent = d.interp;
+    const score = document.getElementById('caseScore'); if(score){ score.textContent = d.score + '%'; score.style.color = d.color; }
+    const v = document.getElementById('caseVerdict'); if(v){ v.textContent = d.verdict; v.style.color = d.color; }
+    const bar = document.getElementById('caseBar'); if(bar){ bar.style.width = d.width; bar.style.background = d.bar; }
+    const st = document.getElementById('caseStyle'); if(st) st.textContent = d.style;
+    const tpl = document.getElementById('caseTpl'); if(tpl) tpl.textContent = d.tpl;
+    const title = document.getElementById('caseTitle'); if(title) title.textContent = d.title;
+    const desc = document.getElementById('caseDesc'); if(desc) desc.textContent = d.desc;
+    const code = document.getElementById('caseCode'); if(code) code.innerHTML = d.code;
+    const interp = document.getElementById('caseInterp'); if(interp) interp.textContent = d.interp;
     ['human','gray','ai'].forEach(k=>{
       const b=document.getElementById('caseBtn'+k.charAt(0).toUpperCase()+k.slice(1));
       if(b){ b.classList.toggle('correct', k===kind); b.classList.toggle('wrong', false); }
     });
   }
 
+  // slides
   const slides = Array.from(document.querySelectorAll('.slide'));
   let i = 0;
   function animateCounters(slide){
@@ -856,15 +908,19 @@
     i = (n + slides.length) % slides.length;
     slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
     document.getElementById('counter').textContent = (i+1) + '/' + slides.length;
-    document.getElementById('prog').style.width = (((i+1)/slides.length)*100) + '%';
+    const prog = document.getElementById('prog');
+    if(prog) prog.style.width = (((i+1)/slides.length)*100) + '%';
     location.hash = '#' + (i+1);
     animateCounters(slides[i]);
   }
   function next(){ show(i+1); }
   function prev(){ show(i-1); }
-  document.getElementById('next').addEventListener('click', next);
-  document.getElementById('prev').addEventListener('click', prev);
+  const nextBtn = document.getElementById('next');
+  const prevBtn = document.getElementById('prev');
+  if(nextBtn) nextBtn.addEventListener('click', next);
+  if(prevBtn) prevBtn.addEventListener('click', prev);
   document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || e.target.isContentEditable)) return;
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
     if (e.key === 'Home') { e.preventDefault(); show(0); }
